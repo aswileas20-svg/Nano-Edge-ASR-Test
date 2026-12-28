@@ -1,1 +1,43 @@
 
+name: Import Official Nano-Edge-ASR Source
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import-source:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Download official source files
+        run: |
+          pip install huggingface_hub
+          python -c "from huggingface_hub import snapshot_download; snapshot_download(repo_id='drmhse/nano-edge-asr-10M', repo_type='model', local_dir='official-source', allow_patterns=['code/**'])"
+
+      - name: Show imported files
+        run: |
+          find official-source/code -type f
+
+      - name: Save files to GitHub
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add official-source/code
+          if ! git diff --cached --quiet; then
+            git commit -m "Import official Nano-Edge-ASR source unchanged"
+            git push
+          else
+            echo "No new source changes"
+          fi
+
