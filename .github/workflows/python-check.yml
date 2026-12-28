@@ -1,5 +1,4 @@
 
-
 name: Nano Edge ASR - Python Check
 
 on:
@@ -18,23 +17,31 @@ jobs:
         with:
           python-version: "3.10"
 
-      - name: Check Python environment
+      - name: Install Hugging Face client
         run: |
-          python --version
           python -m pip install --upgrade pip
+          python -m pip install huggingface_hub
 
-      - name: Check official repository access
+      - name: Check official model repository
         run: |
-          git clone https://github.com/drmhse/nano-edge-asr-10M.git official-model
+          python - <<'PY'
+          from huggingface_hub import HfApi
 
-      - name: List official source files
-        run: |
-          find official-model -maxdepth 3 -type f | sort
+          repo = "drmhse/nano-edge-asr-10M"
+          api = HfApi()
 
-      - name: Check official dependencies
-        run: |
-          if [ -f official-model/requirements.txt ]; then
-            cat official-model/requirements.txt
-          else
-            echo "No requirements.txt found"
-          fi
+          files = api.list_repo_files(
+              repo_id=repo,
+              repo_type="model"
+          )
+
+          print("OFFICIAL MODEL ACCESS: SUCCESS")
+          print("Repository:", repo)
+          print("\nOfficial source files:")
+
+          for path in files:
+              if path.startswith("code/"):
+                  print(path)
+
+          print("\nModel access verified.")
+          PY
