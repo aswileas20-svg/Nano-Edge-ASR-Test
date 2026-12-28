@@ -1,1 +1,40 @@
 
+
+name: Nano Edge ASR - Python Check
+
+on:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Check Python environment
+        run: |
+          python --version
+          python -m pip install --upgrade pip
+
+      - name: Check official repository access
+        run: |
+          git clone https://github.com/drmhse/nano-edge-asr-10M.git official-model
+
+      - name: List official source files
+        run: |
+          find official-model -maxdepth 3 -type f | sort
+
+      - name: Check official dependencies
+        run: |
+          if [ -f official-model/requirements.txt ]; then
+            cat official-model/requirements.txt
+          else
+            echo "No requirements.txt found"
+          fi
